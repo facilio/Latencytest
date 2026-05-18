@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1268D6">
+  <title>Connection Speed Check | Facilio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --facilio-blue: #1268D6;
+      --facilio-blue-dark: #0E54AC;
+      --facilio-blue-light: #E8F1FD;
+      --facilio-accent: #00B8D9;
+      --text-primary: #172B4D;
+      --text-secondary: #5E6C84;
+      --text-tertiary: #97A0AF;
+      --border: #DFE1E6;
+      --border-strong: #C1C7D0;
+      --bg: #F4F5F7;
+      --bg-card: #FFFFFF;
+      --success: #00875A;
+      --success-bg: #E3FCEF;
+      --warning: #FF991F;
+      --warning-bg: #FFF7E6;
+      --danger: #DE350B;
+      --danger-bg: #FFEBE6;
+      --shadow-sm: 0 1px 2px rgba(9,30,66,0.08);
+      --shadow-md: 0 4px 12px rgba(9,30,66,0.10);
+      --shadow-lg: 0 8px 24px rgba(9,30,66,0.12);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      max-width: 480px;
+      width: 100%;
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--facilio-blue);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .brand-name { font-weight: 700; font-size: 18px; letter-spacing: -0.01em; color: var(--text-primary); }
+    .brand-name .light { color: var(--text-tertiary); font-weight: 500; }
+
+    .container {
+      max-width: 480px;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    h1 { font-size: 20px; margin: 0 0 6px; font-weight: 700; letter-spacing: -0.01em; color: var(--text-primary); }
+    .subtitle { font-size: 13.5px; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.55; }
+
+    /* Region selector */
+    .region-section { margin-bottom: 18px; }
+    .section-label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .region-list { display: flex; flex-direction: column; gap: 8px; }
+    .region-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      user-select: none;
+    }
+    .region-option:hover { border-color: var(--border-strong); }
+    .region-option.selected { border-color: var(--facilio-blue); background: var(--facilio-blue-light); }
+    .region-option input { display: none; }
+    .region-flag {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      background: #F0F2F5;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .region-option.selected .region-flag { background: var(--facilio-blue); color: #fff; }
+    .region-info { flex: 1; min-width: 0; }
+    .region-name {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .region-meta { color: var(--text-secondary); font-size: 12px; margin-top: 2px; }
+    .region-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      flex-shrink: 0;
+      transition: border-color 0.15s;
+    }
+    .region-option.selected .region-radio { border-color: var(--facilio-blue); border-width: 5px; }
+    .region-hint { font-size: 12px; color: var(--text-tertiary); margin-top: 10px; line-height: 1.4; }
+
+    button {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--facilio-blue);
+      color: #fff;
+      border: 1px solid var(--facilio-blue);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.08s, opacity 0.15s;
+      font-family: inherit;
+      letter-spacing: 0.01em;
+    }
+    button:hover:not(:disabled) { background: var(--facilio-blue-dark); border-color: var(--facilio-blue-dark); }
+    button:active:not(:disabled) { transform: scale(0.99); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+    button.secondary:hover { background: #F4F5F7; border-color: var(--text-tertiary); }
+
+    .reminder {
+      background: var(--warning-bg);
+      border: 1px solid #FFD8A8;
+      border-left: 3px solid var(--warning);
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      line-height: 1.55;
+      color: #7F4F01;
+    }
+    .reminder strong { color: #5F3A00; }
+
+    .progress-wrap { margin: 16px 0; }
+    .ping-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; justify-content: center; }
+    .ping-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #F4F5F7;
+      border: 1px solid var(--border);
+      color: var(--text-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .ping-dot.done { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .ping-dot.fail { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+    .progress-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--facilio-blue), var(--facilio-accent));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .progress-text { font-size: 12.5px; color: var(--text-secondary); text-align: center; margin-top: 10px; }
+
+    .results { display: none; }
+    .results.show { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .result-target {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      background: var(--facilio-blue-light);
+      border-radius: 6px;
+    }
+    .result-target .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--facilio-blue); flex-shrink: 0; }
+
+    .verdict {
+      text-align: center;
+      padding: 20px 16px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+    .verdict.excellent { background: var(--success-bg); border-color: rgba(0,135,90,0.25); }
+    .verdict.good      { background: var(--warning-bg); border-color: rgba(255,153,31,0.25); }
+    .verdict.poor      { background: #FFE9D6; border-color: rgba(255,107,0,0.35); }
+    .verdict.bad       { background: var(--danger-bg); border-color: rgba(222,53,11,0.25); }
+    .verdict-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      font-weight: 600;
+    }
+    .verdict-value {
+      font-size: 42px;
+      font-weight: 700;
+      margin: 6px 0;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .verdict-value .unit { font-size: 18px; color: var(--text-secondary); font-weight: 500; margin-left: 2px; }
+    .verdict-msg { font-size: 13px; color: var(--text-primary); line-height: 1.45; opacity: 0.92; }
+
+    /* Recommendations panel */
+    .recommendations {
+      background: #FAFBFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .recommendations.tier-poor { background: #FFF6F0; border-color: rgba(255,107,0,0.30); }
+    .recommendations.tier-bad  { background: var(--danger-bg); border-color: rgba(222,53,11,0.30); }
+    .rec-title {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .recommendations.tier-poor .rec-title { color: #B85C00; }
+    .recommendations.tier-bad  .rec-title { color: var(--danger); }
+    .rec-list { margin: 0; padding: 0; list-style: none; }
+    .rec-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+    .rec-list li:last-child { margin-bottom: 0; }
+    .rec-list li::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 8px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--facilio-blue);
+    }
+    .recommendations.tier-poor .rec-list li::before { background: var(--warning); }
+    .recommendations.tier-bad  .rec-list li::before { background: var(--danger); }
+    .rec-list li strong { color: var(--text-primary); font-weight: 600; }
+    .rec-list li code {
+      background: rgba(9,30,66,0.06);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-family: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .jitter-note {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--warning-bg);
+      border-left: 3px solid var(--warning);
+      border-radius: 4px;
+      font-size: 12.5px;
+      color: #7F4F01;
+      line-height: 1.5;
+    }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat {
+      background: #FAFBFC;
+      border: 1px solid var(--border);
+      padding: 10px 8px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+    .stat-value { font-size: 18px; font-weight: 700; margin-top: 4px; color: var(--text-primary); letter-spacing: -0.01em; }
+    .stat-value .unit { font-size: 10px; color: var(--text-secondary); font-weight: 500; margin-left: 1px; }
+
+    .details {
+      background: #FAFBFC;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.75;
+      margin-bottom: 14px;
+      word-break: break-word;
+      color: var(--text-primary);
+    }
+    .details .label { color: var(--text-tertiary); display: inline-block; min-width: 80px; font-weight: 500; }
+
+    .btn-group { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+
+    .footer { font-size: 11px; color: var(--text-tertiary); text-align: center; margin-top: 14px; }
+    .footer-brand { text-align: center; font-size: 11px; color: var(--text-tertiary); max-width: 480px; width: 100%; margin-top: 16px; }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text-primary);
+      color: #fff;
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.25s, transform 0.25s;
+      pointer-events: none;
+      z-index: 1000;
+      box-shadow: var(--shadow-lg);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(-5px); }
+  </style>
+</head>
+<body>
+  <div class="brand">
+    <div class="brand-mark">F</div>
+    <div class="brand-name">Facilio <span class="light">&middot; Connection Check</span></div>
+  </div>
+
+  <div class="container">
+    <h1>Connection Speed Check</h1>
+    <div class="subtitle">This tool measures how fast your network reaches your Facilio application servers. Please run it on each network you use (Wi-Fi, mobile data, office, home) and share the results back with us.</div>
+
+    <div id="step1" class="region-section">
+      <div class="section-label">Step 1 &middot; Which Facilio app do you use?</div>
+      <div class="region-list" id="regionList"></div>
+      <div class="region-hint">Not sure? Check the URL you normally bookmark or use to log in to Facilio.</div>
+    </div>
+
+    <div id="reminder" class="reminder">
+      <strong>Before you start:</strong> Make sure you're connected to the network you want to test. Run the test once per network, then tap <em>Copy Result</em> to share each one with us.
+    </div>
+
+    <button id="startBtn" onclick="startTest()" disabled>Start Test</button>
+
+    <div id="progressWrap" class="progress-wrap" style="display:none">
+      <div class="ping-list" id="pingList"></div>
+      <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+      <div id="progressText" class="progress-text">Initializing...</div>
+    </div>
+
+    <div id="results" class="results">
+      <div class="result-target" id="resultTarget"><div class="dot"></div><div id="resultTargetText">--</div></div>
+
+      <div id="verdict" class="verdict">
+        <div class="verdict-label">Average Latency</div>
+        <div id="verdictValue" class="verdict-value">--</div>
+        <div id="verdictMsg" class="verdict-msg">--</div>
+      </div>
+
+      <div id="recommendations" class="recommendations">
+        <div class="rec-title">What to do next</div>
+        <ul id="recList" class="rec-list"></ul>
+        <div id="jitterNote" class="jitter-note" style="display:none"></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-label">Min</div><div id="statMin" class="stat-value">--</div></div>
+        <div class="stat"><div class="stat-label">Max</div><div id="statMax" class="stat-value">--</div></div>
+        <div class="stat"><div class="stat-label">Jitter</div><div id="statJitter" class="stat-value">--</div></div>
+      </div>
+
+      <div class="details" id="detailsBox"></div>
+
+      <div class="btn-group">
+        <button onclick="copyResults()">Copy Result</button>
+        <button class="secondary" onclick="resetTest()">Test Again</button>
+      </div>
+    </div>
+
+    <div class="footer" id="testTime"></div>
+  </div>
+
+  <div class="footer-brand">Powered by Facilio &middot; Network diagnostics for support</div>
+
+  <div id="toast" class="toast">Result copied to clipboard</div>
+
+  <script>
+    const REGIONS = {
+      'us-west-2': {
+        app: 'app.facilio.com',
+        region: 'AWS US West (Oregon)',
+        regionCode: 'us-west-2',
+        flag: 'US-W',
+        endpoint: 'https://dynamodb.us-west-2.amazonaws.com/',
+        note: 'Global / default Facilio region'
+      },
+      'us-east-2': {
+        app: 'app.facilio.ae',
+        region: 'AWS US East (Ohio)',
+        regionCode: 'us-east-2',
+        flag: 'UAE',
+        endpoint: 'https://dynamodb.us-east-2.amazonaws.com/',
+        note: 'UAE / Middle East accounts'
+      },
+      'eu-west-2': {
+        app: 'app.facilio.co.uk',
+        region: 'AWS Europe (London)',
+        regionCode: 'eu-west-2',
+        flag: 'UK',
+        endpoint: 'https://dynamodb.eu-west-2.amazonaws.com/',
+        note: 'UK / Europe accounts'
+      },
+      'ap-southeast-2': {
+        app: 'app.facilio.com.au',
+        region: 'AWS Asia Pacific (Sydney)',
+        regionCode: 'ap-southeast-2',
+        flag: 'AU',
+        endpoint: 'https://dynamodb.ap-southeast-2.amazonaws.com/',
+        note: 'Australia accounts'
+      }
+    };
+
+    const REGION_ORDER = ['us-east-2', 'us-west-2', 'eu-west-2', 'ap-southeast-2'];
+    const PING_COUNT = 10;
+    let selectedRegion = null;
+    let testResults = null;
+
+    (function renderRegions() {
+      const list = document.getElementById('regionList');
+      REGION_ORDER.forEach(key => {
+        const r = REGIONS[key];
+        const opt = document.createElement('div');
+        opt.className = 'region-option';
+        opt.dataset.region = key;
+        opt.innerHTML =
+          '<div class="region-flag">' + r.flag + '</div>' +
+          '<div class="region-info">' +
+            '<div class="region-name">' + r.app + '</div>' +
+            '<div class="region-meta">' + r.region + ' &middot; ' + r.note + '</div>' +
+          '</div>' +
+          '<div class="region-radio"></div>';
+        opt.addEventListener('click', () => selectRegion(key));
+        list.appendChild(opt);
+      });
+    })();
+
+    function selectRegion(key) {
+      selectedRegion = key;
+      document.querySelectorAll('.region-option').forEach(el => {
+        el.classList.toggle('selected', el.dataset.region === key);
+      });
+      const btn = document.getElementById('startBtn');
+      btn.disabled = false;
+      btn.textContent = 'Start Test';
+    }
+
+    async function startTest() {
+      if (!selectedRegion) return;
+      const region = REGIONS[selectedRegion];
+
+      document.getElementById('startBtn').style.display = 'none';
+      document.getElementById('step1').style.display = 'none';
+      document.getElementById('reminder').style.display = 'none';
+      document.getElementById('progressWrap').style.display = 'block';
+      document.getElementById('results').classList.remove('show');
+      document.getElementById('testTime').textContent = '';
+
+      const pingList = document.getElementById('pingList');
+      pingList.innerHTML = '';
+      for (let i = 0; i < PING_COUNT; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'ping-dot';
+        dot.id = 'dot-' + i;
+        dot.textContent = i + 1;
+        pingList.appendChild(dot);
+      }
+
+      document.getElementById('progressText').textContent = 'Warming up connection to ' + region.region + '...';
+      try { await pingOnce(region.endpoint); } catch (e) { /* ignore */ }
+
+      const times = [];
+      for (let i = 0; i < PING_COUNT; i++) {
+        document.getElementById('progressText').textContent = 'Pinging ' + region.region + ' (' + (i + 1) + '/' + PING_COUNT + ')...';
+        try {
+          const t = await pingOnce(region.endpoint);
+          times.push(t);
+          const dot = document.getElementById('dot-' + i);
+          dot.classList.add('done');
+          dot.textContent = Math.round(t);
+        } catch (e) {
+          const dot = document.getElementById('dot-' + i);
+          dot.classList.add('fail');
+          dot.textContent = 'X';
+        }
+        document.getElementById('progressFill').style.width = (((i + 1) / PING_COUNT) * 100) + '%';
+        await new Promise(r => setTimeout(r, 120));
+      }
+
+      await finishTest(times, region);
+    }
+
+    function pingOnce(endpoint) {
+      return new Promise((resolve, reject) => {
+        const url = endpoint + '?_=' + Math.random();
+        const start = performance.now();
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+        fetch(url, { method: 'GET', mode: 'no-cors', cache: 'no-store', signal: controller.signal })
+          .then(() => { clearTimeout(timeout); resolve(performance.now() - start); })
+          .catch(err => { clearTimeout(timeout); reject(err); });
+      });
+    }
+
+    function getTier(avg) {
+      if (avg < 150) return 'excellent';
+      if (avg < 300) return 'good';
+      if (avg < 500) return 'poor';
+      return 'bad';
+    }
+
+    function getRecommendations(tier, region, avg, jitter) {
+      const recs = {
+        excellent: {
+          title: 'What to do next',
+          msg: 'Excellent. Your network is fast to ' + region.region + '.',
+          items: [
+            'Your connection is healthy &mdash; the network is <strong>not</strong> the cause of any slowness.',
+            'If the app still feels slow on this network, the issue is likely elsewhere (browser cache, device, or a specific feature). Please share this result with us along with what feels slow.'
+          ]
+        },
+        good: {
+          title: 'What to do next',
+          msg: 'Normal latency for your route. The app should feel responsive.',
+          items: [
+            'This is in the normal range for your route to ' + region.region + '.',
+            'If the app still feels slow, the network is probably <strong>not</strong> the main cause. Share this result with us and describe what feels slow so we can investigate.'
+          ]
+        },
+        poor: {
+          title: 'Slow connection &mdash; what to do',
+          msg: 'Slow. The latency is high enough that it&rsquo;s likely contributing to the app feeling sluggish.',
+          items: [
+            '<strong>Switch networks and retest.</strong> Move to a different network &mdash; Wi-Fi to mobile data, or mobile data to Wi-Fi, or a different ISP if available. Run the test again on the new network.',
+            '<strong>Target: below 300 ms average.</strong> If one network gives you below 300 ms and another doesn&rsquo;t, use the faster network for Facilio.',
+            '<strong>If every network you try is similarly slow:</strong> the slowdown is on the network route between your ISP and AWS <code>' + region.regionCode + '</code>. Contact your ISP and share this test result. Ask them to check routing to AWS <code>' + region.regionCode + '</code> (' + region.region + ').',
+            'Send both test results (current network + alternative network) back to us so we can investigate.'
+          ]
+        },
+        bad: {
+          title: 'Very slow connection &mdash; action needed',
+          msg: 'Very slow. Your current network route to ' + region.region + ' is the most likely cause of the app slowness.',
+          items: [
+            '<strong>This is almost certainly a network issue, not a Facilio issue.</strong> Latency this high means the path from your ISP to AWS <code>' + region.regionCode + '</code> is being routed inefficiently or congested.',
+            '<strong>Switch networks immediately and retest.</strong> Try mobile data instead of Wi-Fi (or vice versa). If you have access to another ISP or a 4G/5G hotspot, try that too.',
+            '<strong>Aim for below 300 ms average</strong> for the app to feel responsive. Below 200 ms is ideal.',
+            '<strong>Contact your ISP</strong> and report:<br><em>&ldquo;Latency from my connection to AWS <code>' + region.regionCode + '</code> (' + region.region + ') is around ' + Math.round(avg) + ' ms. Expected range is 150&ndash;300 ms. Please check routing.&rdquo;</em>',
+            'If you&rsquo;re on a corporate network, ask your IT team to check for proxy, firewall, or VPN routes that might be slowing traffic to AWS.',
+            'Send this test result + a second test on a different network back to us so we can confirm the cause.'
+          ]
+        }
+      };
+      const out = recs[tier];
+      if (jitter > 80 && (tier === 'excellent' || tier === 'good')) {
+        out.jitter = 'However, your connection is <strong>unstable</strong> (jitter ' + Math.round(jitter) + ' ms is high). Even with a good average, this causes inconsistent app performance. If possible, switch to a wired connection or a more stable Wi-Fi network.';
+      } else if (jitter > 120) {
+        out.jitter = 'Your connection is also <strong>very unstable</strong> (jitter ' + Math.round(jitter) + ' ms). On top of high latency, the ping times vary a lot, which makes the app feel even slower. A wired or 5G connection usually has lower jitter.';
+      }
+      return out;
+    }
+
+    async function finishTest(times, region) {
+      if (times.length === 0) {
+        document.getElementById('progressText').textContent = 'Test failed. Please check your internet connection and try again.';
+        const btn = document.getElementById('startBtn');
+        btn.style.display = 'block';
+        btn.textContent = 'Try Again';
+        return;
+      }
+
+      const min = Math.min(...times);
+      const max = Math.max(...times);
+      const avg = times.reduce((a, b) => a + b, 0) / times.length;
+      let jitter = 0;
+      for (let i = 1; i < times.length; i++) jitter += Math.abs(times[i] - times[i - 1]);
+      jitter = times.length > 1 ? jitter / (times.length - 1) : 0;
+
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection || {};
+      const ua = navigator.userAgent;
+      const platform = navigator.platform || 'Unknown';
+
+      let ip = 'Unavailable';
+      let isp = 'Unavailable';
+      let location = '';
+      try {
+        const r = await fetch('https://ipapi.co/json/');
+        if (r.ok) {
+          const d = await r.json();
+          ip = d.ip || ip;
+          isp = d.org || d.asn_org || isp;
+          location = [d.city, d.region, d.country_name].filter(Boolean).join(', ');
+        }
+      } catch (e) {
+        try {
+          const r = await fetch('https://api.ipify.org?format=json');
+          if (r.ok) { const d = await r.json(); ip = d.ip || ip; }
+        } catch (e2) { /* ignore */ }
+      }
+
+      const now = new Date();
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const tier = getTier(avg);
+      const recs = getRecommendations(tier, region, avg, jitter);
+
+      testResults = {
+        timestampLocal: now.toLocaleString() + ' (' + tz + ')',
+        timestampISO: now.toISOString(),
+        app: region.app,
+        target: region.region,
+        regionCode: region.regionCode,
+        avg: avg.toFixed(0),
+        min: min.toFixed(0),
+        max: max.toFixed(0),
+        jitter: jitter.toFixed(0),
+        successful: times.length,
+        attempted: PING_COUNT,
+        rawTimes: times.map(t => Math.round(t)),
+        tier,
+        verdict: tier.toUpperCase(),
+        verdictMsg: stripHtml(recs.msg),
+        recItems: recs.items.map(stripHtml),
+        jitterNote: recs.jitter ? stripHtml(recs.jitter) : '',
+        ip, isp, location,
+        connType: conn.effectiveType || 'unknown',
+        connDownlink: conn.downlink ? (conn.downlink + ' Mbps') : 'unknown',
+        connRTT: conn.rtt ? (conn.rtt + ' ms') : 'unknown',
+        platform, ua: ua.substring(0, 200), tz
+      };
+
+      document.getElementById('resultTargetText').textContent = 'Testing ' + region.app + ' (' + region.region + ')';
+      document.getElementById('verdictValue').innerHTML = Math.round(avg) + '<span class="unit">ms</span>';
+      document.getElementById('statMin').innerHTML = Math.round(min) + '<span class="unit">ms</span>';
+      document.getElementById('statMax').innerHTML = Math.round(max) + '<span class="unit">ms</span>';
+      document.getElementById('statJitter').innerHTML = Math.round(jitter) + '<span class="unit">ms</span>';
+
+      const verdict = document.getElementById('verdict');
+      verdict.classList.remove('excellent', 'good', 'poor', 'bad');
+      verdict.classList.add(tier);
+      document.getElementById('verdictMsg').innerHTML = recs.msg;
+
+      const recsEl = document.getElementById('recommendations');
+      recsEl.classList.remove('tier-poor', 'tier-bad');
+      if (tier === 'poor') recsEl.classList.add('tier-poor');
+      if (tier === 'bad')  recsEl.classList.add('tier-bad');
+      document.querySelector('#recommendations .rec-title').innerHTML = recs.title;
+
+      const recList = document.getElementById('recList');
+      recList.innerHTML = '';
+      recs.items.forEach(item => {
+        const li = document.createElement('li');
+        li.innerHTML = item;
+        recList.appendChild(li);
+      });
+
+      const jitterNote = document.getElementById('jitterNote');
+      if (recs.jitter) {
+        jitterNote.innerHTML = recs.jitter;
+        jitterNote.style.display = 'block';
+      } else {
+        jitterNote.style.display = 'none';
+      }
+
+      const details = document.getElementById('detailsBox');
+      details.innerHTML =
+        '<div><span class="label">App:</span> ' + escapeHtml(region.app) + '</div>' +
+        '<div><span class="label">Region:</span> ' + escapeHtml(region.region) + ' (' + escapeHtml(region.regionCode) + ')</div>' +
+        '<div><span class="label">IP:</span> ' + escapeHtml(ip) + '</div>' +
+        '<div><span class="label">ISP:</span> ' + escapeHtml(isp) + '</div>' +
+        (location ? '<div><span class="label">Location:</span> ' + escapeHtml(location) + '</div>' : '') +
+        '<div><span class="label">Network:</span> ' + escapeHtml(testResults.connType) + ' &middot; ' + escapeHtml(testResults.connDownlink) + '</div>' +
+        '<div><span class="label">Device:</span> ' + escapeHtml(platform) + '</div>' +
+        '<div><span class="label">Tested:</span> ' + escapeHtml(testResults.timestampLocal) + '</div>';
+
+      document.getElementById('testTime').textContent = 'Test completed at ' + now.toLocaleTimeString();
+      document.getElementById('progressWrap').style.display = 'none';
+      document.getElementById('results').classList.add('show');
+    }
+
+    function stripHtml(s) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = String(s == null ? '' : s);
+      return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function copyResults() {
+      if (!testResults) return;
+      const r = testResults;
+      const recBlock = r.recItems.map((it, i) => '  ' + (i+1) + '. ' + it).join('\n');
+      const jitterBlock = r.jitterNote ? '\nNote on stability:\n  ' + r.jitterNote + '\n' : '';
+      const text =
+'=== Facilio Connection Speed Check ===\n' +
+'App      : ' + r.app + '\n' +
+'Region   : ' + r.target + ' (' + r.regionCode + ')\n' +
+'Tested   : ' + r.timestampLocal + '\n' +
+'\n' +
+'Verdict  : ' + r.verdict + '\n' +
+'Summary  : ' + r.verdictMsg + '\n' +
+'\n' +
+'Latency:\n' +
+'  Average : ' + r.avg + ' ms\n' +
+'  Min     : ' + r.min + ' ms\n' +
+'  Max     : ' + r.max + ' ms\n' +
+'  Jitter  : ' + r.jitter + ' ms\n' +
+'  Success : ' + r.successful + '/' + r.attempted + ' pings\n' +
+'  All     : ' + r.rawTimes.join(', ') + '\n' +
+'\n' +
+'Recommended actions:\n' + recBlock + '\n' +
+jitterBlock +
+'\n' +
+'Network:\n' +
+'  IP       : ' + r.ip + '\n' +
+'  ISP      : ' + r.isp + '\n' +
+'  Location : ' + (r.location || 'Unknown') + '\n' +
+'  Conn     : ' + r.connType + ' (downlink ' + r.connDownlink + ', rtt ' + r.connRTT + ')\n' +
+'  Device   : ' + r.platform + '\n' +
+'  TZ       : ' + r.tz + '\n' +
+'  Browser  : ' + r.ua + '\n' +
+'=======================================';
+
+      const ok = () => showToast('Result copied to clipboard');
+      const bad = () => fallbackCopy(text);
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(ok, bad);
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        const ok = document.execCommand('copy');
+        showToast(ok ? 'Result copied to clipboard' : 'Copy failed. Please select manually.');
+      } catch (e) {
+        showToast('Copy failed. Please select manually.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(message) {
+      const t = document.getElementById('toast');
+      t.textContent = message;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function resetTest() {
+      document.getElementById('results').classList.remove('show');
+      document.getElementById('step1').style.display = 'block';
+      document.getElementById('reminder').style.display = 'block';
+      const btn = document.getElementById('startBtn');
+      btn.style.display = 'block';
+      btn.textContent = 'Start Test';
+      btn.disabled = false;
+      document.getElementById('progressFill').style.width = '0%';
+      document.getElementById('testTime').textContent = '';
+      testResults = null;
+    }
+  </script>
+</body>
+</html>
